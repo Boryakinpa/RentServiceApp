@@ -1,0 +1,161 @@
+﻿<Window x:Class="RentServiceApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RentServiceApp"
+        xmlns:system="clr-namespace:System;assembly=mscorlib"
+        mc:Ignorable="d"
+        Title="Рабочее пространство" Height="600" Width="950">
+
+    <Window.Resources>
+        <local:DiscountedPriceConverter x:Key="DiscountedPriceConverter"/>
+        <local:DiscountGreaterThan15Converter x:Key="DiscountGreaterThan15Converter"/>
+        <local:DiscountToVisibilityConverter x:Key="DiscountToVisibilityConverter"/>
+        <local:ZeroDiscountToVisibilityConverter x:Key="ZeroDiscountToVisibilityConverter"/>
+        <local:StringToVisibilityConverter x:Key="StringToVisibilityConverter"/>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Right">
+            <Button Content="ВЫЙТИ!" Margin="5" Click="ButtonExit_Click" Width="100"/>
+            <Label Content="{Binding FIO}" Margin="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Visibility="{Binding ShowFilters, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <TextBox x:Name="SearchBox" 
+                         
+                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                    Width="200" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" TextChanged="ApplyFilter"/>
+                <TextBlock Text="Поиск..." 
+                    Foreground="Gray" 
+                    Margin="375,0,0,0"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource StringToVisibilityConverter}}" Panel.ZIndex="1" HorizontalAlignment="Left"/>
+            </Grid>
+
+            <ComboBox Width="150" 
+              Margin="5" 
+              x:Name="ComboBoxSort"
+              ItemsSource="{Binding SortOptions}" 
+              SelectedItem="{Binding SelectedSortOption}" SelectionChanged="ApplyFilter" />
+
+            <CheckBox Content="Только в наличии" 
+              IsChecked="{Binding FilterAvailable}" 
+              Margin="5" Click="ApplyFilter"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Visibility="{Binding ShowFilters, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Button Click="ButtonCreate_Click" Content="Создать"></Button>
+        </StackPanel>
+
+        <ListBox x:Name="ListBoxEquipments" Grid.Row="3" ItemsSource="{Binding EquipmentList}" MouseDoubleClick="ListBoxEquipments_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="10" CornerRadius="4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Discount, Converter={StaticResource DiscountGreaterThan15Converter}}" Value="True">
+                                        <Setter Property="Background" Value="#E0F7EA"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="180"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border BorderBrush="Black" Grid.Column="0" BorderThickness="1" Padding="5">
+                                <Image Source="{Binding PhotoPath}" Width="180" Height="180" Stretch="Uniform" Grid.Column="0"/>
+                            </Border>
+
+                            <!-- Описание -->
+                            <Border BorderBrush="Black" Grid.Column="1" BorderThickness="1" Padding="5" Margin="5,0">
+                                <StackPanel Margin="10,0" MaxWidth="450">
+                                    <TextBlock FontSize="16" FontWeight="Bold">
+                                    <Run Text="{Binding Name}"/>
+                                    <Run Text=" - "/>
+                                    <Run Text="{Binding EquipmentType.Type}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Manufacturer.Name}" Margin="0,3"/>
+                                    <TextBlock Text="{Binding Vendor.Name}" Margin="0,3"/>
+                                    <TextBlock Text="{Binding RentUnit.Unit, StringFormat='Ед. аренды: {0}'}" Margin="0,3"/>
+
+                                    <TextBlock Text="{Binding Amount, StringFormat='Количество: {0}'}" Margin="0,3">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Amount}" Value="0">
+                                                        <Setter Property="Foreground" Value="Yellow"/>
+                                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxHeight="80" Margin="0,5"/>
+                                </StackPanel>
+                            </Border>
+
+
+                            <Border BorderBrush="Black" Grid.Column="2" BorderThickness="1" Padding="5">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                    <StackPanel Orientation="Horizontal" Margin="5"
+                                            Visibility="{Binding Discount, Converter={StaticResource DiscountToVisibilityConverter}}">
+                                        <TextBlock Text="{Binding Cost}" 
+                                               Foreground="Red" 
+                                               TextDecorations="Strikethrough" 
+                                               Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Converter={StaticResource DiscountedPriceConverter}}" 
+                                               FontWeight="Bold"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Cost, StringFormat='Цена: {0:C}'}" 
+                                           FontSize="14" Margin="5"
+                                           Visibility="{Binding Discount, Converter={StaticResource ZeroDiscountToVisibilityConverter}}"/>
+                                    <TextBlock Text="{Binding Discount, StringFormat='Скидка: {0:C}%'}" 
+                                           FontSize="14" Margin="5">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="Black"/>
+                                                <Setter Property="TextDecorations" Value="None"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Discount, Converter={StaticResource DiscountGreaterThan15Converter}}" Value="True">
+                                                        <Setter Property="Foreground" Value="#2E8B57"/>
+                                                        <Setter Property="TextDecorations" Value="Underline"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="4" HorizontalAlignment="Right">
+            <Label Content="{Binding RoleName}" HorizontalAlignment="Right" Margin="5"/>
+        </StackPanel>
+    </Grid>
+</Window>

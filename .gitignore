@@ -1,0 +1,32 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Build output
+bin/
+obj/
+Debug/
+Release/
+
+# Rider / JetBrains IDEs
+.idea/
+
+# User-specific files
+*.user
+*.rsuser
+*.dotCover
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+*.nuget.props
+*.nuget.targets
+
+# Others
+*.log
+*.cache
+*.DS_Store
